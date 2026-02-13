@@ -1,0 +1,22 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_UserDetails alias User
+{
+  use create;
+  use update;
+  use delete;
+
+  use action uploadExcelData;
+  use action DownloadExcel;
+
+  use association _DevelopmentDetails { create; }
+}
+
+define behavior for ZC_UserDev alias UserDev
+{
+  use update;
+  use delete;
+
+  use association _User;
+}

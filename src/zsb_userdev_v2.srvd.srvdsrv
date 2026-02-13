@@ -1,0 +1,5 @@
+@EndUserText.label: 'SB v2'
+define service ZSB_UserDev_V2 {
+  expose ZC_UserDetails as User;
+  expose ZC_UserDev     as UserDev;
+}

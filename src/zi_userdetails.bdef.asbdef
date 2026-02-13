@@ -1,0 +1,67 @@
+managed implementation in class zbp_i_userdetails unique;
+strict ( 2 );
+
+define behavior for ZI_UserDetails alias User
+persistent table zoa_t_exc_upl
+lock master
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update;
+  delete;
+  field ( readonly : update ) EmpId, DevId;
+  field ( readonly ) LocalCreatedBy, LocalLastChangedAt;
+  field ( mandatory : create ) EmpId, DevId, DevDescription;
+  association _DevelopmentDetails { create ( features : instance ); }
+
+  action ( features : instance ) uploadExcelData result [1] $self;
+  action ( features : instance ) DownloadExcel result [1] $self;
+
+  determination FillFileStatus on modify { field EmpId, DevId; }
+  determination FillSelectedStatus on modify { field Attachment; }
+
+  side effects
+  {
+    field Attachment affects field FileStatus;
+    action uploadExcelData affects $self, field _DevelopmentDetails.*;
+  }
+
+  mapping for zoa_t_exc_upl
+    {
+      EmpId              = emp_id;
+      DevId              = dev_id;
+      DevDescription     = dev_description;
+      Filename           = filename;
+      Attachment         = attachment;
+      Mimetype           = mimetype;
+      FileStatus         = file_status;
+      TemplateStatus     = template_status;
+      LocalCreatedBy     = local_created_by;
+      LocalCreatedAt     = local_created_at;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+      LocalLastChangedBy = local_last_changed_by;
+    }
+}
+
+define behavior for ZI_UserDevelopmentDetails alias UserDev
+persistent table zoa_t_exc_upl_c
+lock dependent by _User
+authorization dependent by _User
+//etag master <field_name>
+{
+  update;
+  delete;
+  field ( readonly ) EmpId, DevId;
+  association _User;
+
+  mapping for zoa_t_exc_upl_c
+    {
+      EmpId      = emp_id;
+      DevId      = dev_id;
+      SerialNo   = serial_no;
+      ObjectType = object_type;
+      ObjectName = object_name;
+    }
+}
